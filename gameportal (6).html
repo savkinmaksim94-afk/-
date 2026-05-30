@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameVault — Indie Games Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0d0d10;
+  --surface:#141417;
+  --card:#1a1a1f;
+  --card2:#1f1f25;
+  --border:#26262e;
+  --border2:#2e2e38;
+  --red:#e8394a;
+  --orange:#f47c3c;
+  --teal:#2eb8a0;
+  --blue:#4a9eff;
+  --yellow:#f5c842;
+  --text:#f0f0f4;
+  --text2:#c8c8d4;
+  --muted:#6b6b7e;
+  --muted2:#4a4a58;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;font-size:15px;line-height:1.5;}
+a{text-decoration:none;color:inherit;}
+button{cursor:pointer;font-family:'DM Sans',sans-serif;}
+.page{display:none;animation:fadeIn .25s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── DRAWER ── */
+.d-mask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:400;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(3px);}
+.d-mask.open{opacity:1;pointer-events:all;}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:260px;background:var(--surface);border-right:1px solid var(--border);z-index:401;transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow-y:auto;}
+.drawer.open{transform:none;}
+.d-top{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.d-logo{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;letter-spacing:-.5px;color:var(--text);}
+.d-logo span{color:var(--red);}
+.d-x{background:none;border:none;color:var(--muted);font-size:1.3rem;line-height:1;padding:2px;transition:color .15s;}
+.d-x:hover{color:var(--text);}
+.d-label{font-size:.68rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);padding:16px 20px 6px;}
+.d-link{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text2);font-size:.88rem;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .12s,color .12s;border-left:2px solid transparent;}
+.d-link:hover{background:rgba(255,255,255,.04);color:var(--text);}
+.d-link.on{color:var(--text);background:rgba(255,255,255,.05);border-left-color:var(--red);}
+.d-link .ico{width:20px;text-align:center;font-size:.95rem;}
+.d-tag{margin-left:auto;font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:.5px;}
+.tag-hot{background:var(--red);color:#fff;}
+.tag-new{background:var(--teal);color:#fff;}
+.d-hr{height:1px;background:var(--border);margin:8px 20px;}
+.d-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;margin-top:auto;}
+.d-ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2a1a3a,#1a0f2a);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.d-uname{font-size:.82rem;font-weight:600;}
+.d-usub{font-size:.72rem;color:var(--muted);}
+
+/* ── HEADER ── */
+header{background:rgba(13,13,16,.95);border-bottom:1px solid var(--border);padding:0 20px;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);}
+.h-inner{max-width:1280px;margin:0 auto;height:56px;display:flex;align-items:center;gap:16px;}
+.h-left{display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.burger{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;gap:4.5px;padding:5px;transition:color .15s;}
+.burger:hover{color:var(--text);}
+.burger span{display:block;width:18px;height:1.5px;background:currentColor;border-radius:2px;}
+.logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;letter-spacing:-.5px;cursor:pointer;}
+.logo span{color:var(--red);}
+.h-nav{display:flex;gap:4px;margin-left:8px;}
+.h-nav button{background:none;border:none;color:var(--muted);font-size:.82rem;font-weight:500;padding:6px 12px;border-radius:6px;transition:background .12s,color .12s;font-family:'DM Sans',sans-serif;}
+.h-nav button:hover{background:rgba(255,255,255,.06);color:var(--text);}
+.h-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.search-wrap{position:relative;}
+.search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.8rem;pointer-events:none;}
+.search-bar{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px 7px 30px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;width:200px;outline:none;transition:border-color .15s,width .2s;}
+.search-bar:focus{border-color:var(--teal);width:240px;}
+.h-btn{background:var(--red);color:#fff;border:none;padding:7px 16px;border-radius:7px;font-size:.8rem;font-weight:600;transition:opacity .15s;}
+.h-btn:hover{opacity:.85;}
+@media(max-width:680px){.h-nav{display:none;}.search-bar{width:130px;}}
+
+/* ── TICKER ── */
+.ticker{background:var(--surface);border-bottom:1px solid var(--border);padding:5px 20px;font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:16px;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;}.ticker::-webkit-scrollbar{display:none;}
+.ticker b{color:var(--teal);}
+.ticker-sep{color:var(--border2);}
+
+/* ── HERO BANNER (not SlenderHorror) ── */
+.hero-section{max-width:1280px;margin:28px auto 0;padding:0 20px;}
+.hero-banner{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#0f1a28 0%,#0d1520 50%,#080d18 100%);border:1px solid var(--border2);padding:24px 20px;display:flex;align-items:flex-start;gap:20px;min-height:200px;cursor:pointer;transition:border-color .2s;flex-wrap:wrap;}
+.hero-banner:hover{border-color:#3a4a60;}
+.hero-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 75% 50%,rgba(74,158,255,.08) 0%,transparent 55%);pointer-events:none;}
+.hero-thumb{width:140px;height:128px;flex-shrink:0;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.08);}@media(max-width:480px){.hero-thumb{width:100%;height:160px;}}
+.hero-thumb svg{width:100%;height:100%;}
+.hero-badge{position:absolute;top:14px;left:14px;background:var(--blue);color:#fff;font-size:.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 9px;border-radius:4px;font-family:'DM Mono',monospace;}
+.hero-info{flex:1;position:relative;z-index:1;}
+.hero-genre{display:inline-flex;align-items:center;gap:5px;background:rgba(74,158,255,.12);border:1px solid rgba(74,158,255,.25);color:var(--blue);font-size:.7rem;font-weight:600;padding:3px 10px;border-radius:4px;margin-bottom:10px;letter-spacing:.5px;}
+.hero-info h1{font-family:'Syne',sans-serif;font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:800;line-height:1.1;margin-bottom:8px;letter-spacing:-1px;}
+.hero-info .by{color:var(--muted);font-size:.82rem;margin-bottom:12px;}
+.hero-info .by b{color:var(--teal);}
+.hero-desc{color:var(--text2);font-size:.85rem;line-height:1.6;margin-bottom:18px;max-width:480px;}
+.hero-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px;}
+.hm{display:flex;align-items:center;gap:5px;font-size:.82rem;color:var(--muted);}
+.hm b{color:var(--text2);}
+.btn-primary{background:var(--blue);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:600;font-size:.85rem;transition:opacity .15s;}
+.btn-primary:hover{opacity:.85;}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--border2);color:var(--text2);padding:10px 18px;border-radius:8px;font-weight:500;font-size:.85rem;transition:background .15s;}
+.btn-ghost:hover{background:rgba(255,255,255,.1);}
+
+/* ── SECTION ── */
+.section{max-width:1280px;margin:40px auto 0;padding:0 20px;}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.sec-hd h2{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;letter-spacing:-.3px;}
+.sec-hd a{font-size:.78rem;color:var(--teal);cursor:pointer;}
+.sec-hd a:hover{text-decoration:underline;}
+
+/* ── GAME GRID ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+.grid-5{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}
+@media(max-width:600px){.grid,.grid-5{grid-template-columns:1fr;gap:10px;}}
+
+.gc{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;}
+.gc:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.4);border-color:var(--border2);}
+.gc-thumb{width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;background:var(--card2);}
+.gc-thumb svg{width:100%;height:100%;display:block;}
+.gc-badge{position:absolute;top:8px;right:8px;font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:1px;text-transform:uppercase;font-family:'DM Mono',monospace;}
+.b-hot{background:#e8394a;color:#fff;}
+.b-new{background:#2eb8a0;color:#fff;}
+.b-top{background:#f5c842;color:#000;}
+.gc-rank{position:absolute;top:8px;left:8px;font-family:'DM Mono',monospace;font-size:.68rem;font-weight:500;background:rgba(0,0,0,.55);color:#ddd;padding:2px 7px;border-radius:3px;backdrop-filter:blur(4px);}
+.gc-body{padding:12px 13px 13px;}
+.gc-body h3{font-size:.88rem;font-weight:600;margin-bottom:2px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gc-author{font-size:.72rem;color:var(--muted);margin-bottom:8px;}
+.gc-author b{color:var(--teal);font-weight:500;}
+.gc-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px;}
+.gtag{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted);font-size:.62rem;padding:1px 6px;border-radius:3px;}
+.gc-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.gc-stats{display:flex;gap:10px;flex-wrap:wrap;}
+.gs{font-size:.72rem;color:var(--muted);}
+.gc-btns{display:flex;gap:5px;}
+.btn-play{background:rgba(232,57,74,.15);border:1px solid rgba(232,57,74,.3);color:var(--red);padding:7px 14px;border-radius:6px;font-size:.75rem;font-weight:600;transition:background .15s;white-space:nowrap;}
+.btn-play:hover{background:rgba(232,57,74,.25);}
+.btn-cmt{background:rgba(46,184,160,.1);border:1px solid rgba(46,184,160,.2);color:var(--teal);padding:7px 10px;border-radius:6px;font-size:.75rem;transition:background .15s;white-space:nowrap;}
+.btn-cmt:hover{background:rgba(46,184,160,.2);}
+
+/* ── TOP LIST ── */
+.top-list{display:flex;flex-direction:column;gap:8px;}
+.ti{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:12px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .15s,background .15s;}
+.ti:hover{border-color:var(--border2);background:var(--card2);}
+.ti-rank{font-family:'DM Mono',sans-serif;font-size:1rem;font-weight:500;width:28px;text-align:center;flex-shrink:0;color:var(--muted);}
+.ti-rank.g{color:var(--yellow);}
+.ti-rank.s{color:#c0c0c0;}
+.ti-rank.b{color:#cd7f32;}
+.ti-icon{width:46px;height:46px;border-radius:7px;overflow:hidden;flex-shrink:0;background:var(--card2);}
+.ti-icon svg{width:100%;height:100%;}
+.ti-info{flex:1;min-width:0;}
+.ti-info h4{font-size:.85rem;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ti-info p{font-size:.7rem;color:var(--muted);}
+.ti-right{text-align:right;flex-shrink:0;}
+.ti-views{font-size:.82rem;font-weight:600;}
+.ti-likes{font-size:.7rem;color:var(--muted);margin-top:1px;}
+
+/* ── GENRE HERO ── */
+.g-hero{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px 24px;margin-bottom:22px;display:flex;align-items:center;gap:16px;}
+.g-hero-icon{font-size:2.4rem;flex-shrink:0;}
+.g-hero h2{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;margin-bottom:3px;}
+.g-hero p{color:var(--muted);font-size:.82rem;}
+
+/* ── PROFILE / UPLOAD ── */
+.center-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px;text-align:center;max-width:440px;margin:0 auto 24px;}
+.pav{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#1a1030,#0f0820);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 14px;}
+.center-card h2{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:6px;}
+.center-card p{color:var(--muted);font-size:.82rem;margin-bottom:18px;}
+.btn-teal{background:var(--teal);color:#fff;border:none;padding:9px 24px;border-radius:7px;font-weight:600;font-size:.85rem;transition:opacity .15s;}
+.btn-teal:hover{opacity:.85;}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:440px;margin:0 auto;}
+.pstat{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;}
+.pstat strong{display:block;font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--teal);}
+.pstat span{font-size:.7rem;color:var(--muted);}
+.upload-box{background:var(--card);border:2px dashed var(--border2);border-radius:12px;padding:48px 28px;text-align:center;max-width:520px;margin:0 auto;cursor:pointer;transition:border-color .2s;}
+.upload-box:hover{border-color:var(--teal);}
+.upload-box h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;margin:14px 0 6px;}
+.upload-box p{color:var(--muted);font-size:.82rem;margin-bottom:18px;}
+
+/* ── MODAL ── */
+.m-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px);}
+.m-overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:24px;max-width:480px;width:100%;position:relative;max-height:88vh;overflow-y:auto;}
+.m-x{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--muted);font-size:1.3rem;line-height:1;transition:color .15s;}
+.m-x:hover{color:var(--text);}
+.m-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:800;margin-bottom:16px;color:var(--red);}
+.launch-c{text-align:center;padding:10px 0;}
+.launch-c h2{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;margin-bottom:8px;}
+.launch-c p{color:var(--muted);font-size:.85rem;line-height:1.6;}
+.clist{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.cm{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 13px;display:flex;gap:9px;}
+.cav{width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+.cbody{flex:1;}
+.chd{display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap;}
+.cname{font-weight:600;font-size:.78rem;color:var(--teal);}
+.ctime{font-size:.68rem;color:var(--muted);}
+.cstars{font-size:.68rem;color:var(--yellow);}
+.ctext{font-size:.8rem;color:var(--text2);line-height:1.5;}
+.cinput-row{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;}
+.cinput{flex:1;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:7px 10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.8rem;outline:none;resize:none;min-height:36px;transition:border-color .15s;}
+.cinput:focus{border-color:var(--teal);}
+.btn-send{background:var(--teal);border:none;color:#fff;padding:7px 14px;border-radius:6px;font-weight:600;font-size:.76rem;white-space:nowrap;}
+.btn-send:hover{opacity:.85;}
+
+footer{margin-top:60px;border-top:1px solid var(--border);padding:26px 20px;text-align:center;}
+.f-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;margin-bottom:5px;}
+.f-logo span{color:var(--red);}
+footer p{color:var(--muted);font-size:.75rem;}
+
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- DRAWER -->
+<div class="d-mask" id="dMask" onclick="closeD()"></div>
+<div class="drawer" id="drawer">
+  <div class="d-top">
+    <div class="d-logo">Game<span>Vault</span></div>
+    <button class="d-x" onclick="closeD()">×</button>
+  </div>
+  <div class="d-label">Обзор</div>
+  <button class="d-link on" id="dl-home" onclick="go('home')"><span class="ico">🏠</span>Главная</button>
+  <button class="d-link" id="dl-top" onclick="go('top')"><span class="ico">🏆</span>Топ игры<span class="d-tag tag-hot">HOT</span></button>
+  <button class="d-link" id="dl-new" onclick="go('new')"><span class="ico">✦</span>Новинки<span class="d-tag tag-new">NEW</span></button>
+  <div class="d-hr"></div>
+  <div class="d-label">Жанры</div>
+  <button class="d-link" id="dl-horror" onclick="go('horror')"><span class="ico">🩸</span>Хоррор</button>
+  <button class="d-link" id="dl-arcade" onclick="go('arcade')"><span class="ico">🕹️</span>Аркады</button>
+  <button class="d-link" id="dl-rpg" onclick="go('rpg')"><span class="ico">⚔️</span>RPG</button>
+  <button class="d-link" id="dl-puzzle" onclick="go('puzzle')"><span class="ico">🧩</span>Головоломки</button>
+  <button class="d-link" id="dl-scifi" onclick="go('scifi')"><span class="ico">🚀</span>Sci-Fi</button>
+  <button class="d-link" id="dl-survival" onclick="go('survival')"><span class="ico">⛺</span>Выживание</button>
+  <div class="d-hr"></div>
+  <div class="d-label">Аккаунт</div>
+  <button class="d-link" id="dl-profile" onclick="go('profile')"><span class="ico">👤</span>Профиль</button>
+  <button class="d-link" id="dl-upload" onclick="go('upload')"><span class="ico">📤</span>Загрузить</button>
+  <button class="d-link" id="dl-fav" onclick="go('fav')"><span class="ico">♡</span>Избранное</button>
+  <div class="d-foot">
+    <div class="d-ava">🧑‍💻</div>
+    <div><div class="d-uname">Гость</div><div class="d-usub">Войти в аккаунт →</div></div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="h-inner">
+    <div class="h-left">
+      <button class="burger" onclick="openD()"><span></span><span></span><span></span></button>
+      <div class="logo" onclick="go('home')">Game<span>Vault</span></div>
+    </div>
+    <nav class="h-nav">
+      <button onclick="go('home')">Главная</button>
+      <button onclick="go('top')">Топ</button>
+      <button onclick="go('horror')">Хоррор</button>
+      <button onclick="go('rpg')">RPG</button>
+      <button onclick="go('upload')">Загрузить</button>
+    </nav>
+    <div class="h-right">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input class="search-bar" placeholder="Поиск игр...">
+      </div>
+      <button class="h-btn" onclick="go('upload')">+ Загрузить</button>
+    </div>
+  </div>
+</header>
+
+<div class="ticker">
+  <span>🟢 Онлайн: <b id="ocnt">1 247</b></span>
+  <span class="ticker-sep">|</span>
+  <span>Новых игр сегодня: <b>4</b></span>
+  <span class="ticker-sep">|</span>
+  <span>🔥 Лидер недели: <b>DarkWoods 2</b></span>
+  <span class="ticker-sep">|</span>
+  <span>⭐ Рейтинг дня: <b>VoidRunner</b></span>
+</div>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div class="page active" id="page-home">
+  <!-- HERO: DarkWoods 2 featured -->
+  <div class="hero-section">
+    <div class="hero-banner" onclick="openL('DarkWoods 2')">
+      <div class="hero-badge">ВЫБОР РЕДАКЦИИ</div>
+      <div class="hero-thumb">
+        <svg viewBox="0 0 170 155" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0a0f08"/><stop offset="100%" stop-color="#1a2510"/></linearGradient></defs>
+          <rect width="170" height="155" fill="url(#h1)"/>
+          <circle cx="138" cy="28" r="15" fill="#d4e88a" opacity=".5"/>
+          <circle cx="145" cy="22" r="12" fill="#0a0f08"/>
+          <polygon points="0,155 16,80 32,155" fill="#0c1808" opacity=".8"/>
+          <polygon points="18,155 38,58 58,155" fill="#0c1808"/>
+          <polygon points="112,155 132,48 152,155" fill="#0c1808"/>
+          <polygon points="142,155 158,68 174,155" fill="#0c1808"/>
+          <rect x="0" y="118" width="170" height="37" fill="rgba(35,55,18,.4)"/>
+          <rect x="36" y="48" width="6" height="107" fill="#060e04"/>
+          <polygon points="22,96 39,32 56,96" fill="#091506"/>
+          <polygon points="26,114 39,54 52,114" fill="#0b1a07"/>
+          <rect x="100" y="40" width="7" height="115" fill="#060e04"/>
+          <polygon points="86,94 104,28 122,94" fill="#091506"/>
+          <ellipse cx="85" cy="100" rx="5" ry="7" fill="#060806"/>
+          <rect x="82" y="107" width="6" height="16" fill="#060806"/>
+          <line x1="82" y1="112" x2="74" y2="120" stroke="#060806" stroke-width="2.5"/>
+          <line x1="88" y1="112" x2="96" y2="120" stroke="#060806" stroke-width="2.5"/>
+          <text x="85" y="150" text-anchor="middle" font-family="monospace" font-size="6.5" fill="#4a7a22" opacity=".85">DARKWOODS 2</text>
+        </svg>
+      </div>
+      <div class="hero-info">
+        <div class="hero-genre">🌲 Survival Horror</div>
+        <h1>DarkWoods 2</h1>
+        <div class="by">Автор: <b>Artem_dev</b></div>
+        <div class="hero-desc">Продолжение культового хоррора о выживании в ночном лесу. Новые локации, враги и механики. Сохрани рассудок до рассвета.</div>
+        <div class="hero-meta">
+          <div class="hm">👁 <b>8 412</b> просмотров</div>
+          <div class="hm">❤️ <b>1 247</b> лайков</div>
+          <div class="hm">⭐ <b>4.9</b></div>
+          <div class="hm">📅 <b>2026</b></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-primary" onclick="openL('DarkWoods 2');event.stopPropagation()">▶ Играть</button>
+          <button class="btn-ghost" onclick="openC('darkwoods');event.stopPropagation()">💬 Комментарии</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPULAR -->
+  <div class="section">
+    <div class="sec-hd"><h2>🔥 Популярные</h2><a onclick="go('top')">Смотреть все →</a></div>
+    <div class="grid">
+      <!-- DarkWoods 2 -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0a0f08"/><stop offset="100%" stop-color="#182010"/></linearGradient></defs><rect width="240" height="135" fill="url(#g1)"/><circle cx="196" cy="24" r="14" fill="#c8e066" opacity=".45"/><circle cx="202" cy="18" r="11" fill="#0a0f08"/><polygon points="0,135 14,72 28,135" fill="#0b1508" opacity=".85"/><polygon points="16,135 32,52 48,135" fill="#0c1a08"/><polygon points="192,135 208,44 224,135" fill="#0b1508"/><rect x="32" y="44" width="5" height="91" fill="#050d04"/><polygon points="20,86 34,30 48,86" fill="#081304"/><rect x="88" y="36" width="6" height="99" fill="#050d04"/><polygon points="74,85 91,25 108,85" fill="#081304"/><rect x="0" y="105" width="240" height="30" fill="rgba(30,48,14,.4)"/><ellipse cx="120" cy="90" rx="4.5" ry="6" fill="#050604"/><rect x="117" y="96" width="5.5" height="15" fill="#050604"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#3a6a1a" opacity=".8">DARKWOODS 2</text></svg><span class="gc-badge b-hot">🔥 ТОП</span><span class="gc-rank">#1</span></div><div class="gc-body"><h3>DarkWoods 2</h3><div class="gc-author">Автор: <b>Artem_dev</b></div><div class="gc-tags"><span class="gtag">Survival</span><span class="gtag">Horror</span><span class="gtag">3D</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 8.4k</span><span class="gs">❤️ 1.2k</span><span class="gs">⭐ 4.9</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('darkwoods');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('DarkWoods 2');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <!-- VoidRunner -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#040012"/><stop offset="100%" stop-color="#08001e"/></linearGradient></defs><rect width="240" height="135" fill="url(#g2)"/><circle cx="12" cy="10" r=".8" fill="#8866ff" opacity=".9"/><circle cx="48" cy="20" r="1.2" fill="white" opacity=".5"/><circle cx="88" cy="7" r=".8" fill="#88aaff" opacity=".7"/><circle cx="175" cy="16" r="1.2" fill="white" opacity=".6"/><circle cx="220" cy="9" r=".8" fill="#8866ff" opacity=".8"/><ellipse cx="188" cy="68" rx="34" ry="38" fill="rgba(100,0,255,.18)"/><ellipse cx="188" cy="68" rx="27" ry="31" fill="none" stroke="#7733ff" stroke-width="1.2" opacity=".6"/><ellipse cx="188" cy="68" rx="18" ry="22" fill="none" stroke="#9955ff" stroke-width=".8" opacity=".4"/><rect x="0" y="110" width="50" height="5" rx="2" fill="#3300aa" opacity=".9"/><rect x="0" y="110" width="50" height="1.5" rx="1" fill="#7733ff"/><rect x="66" y="90" width="42" height="5" rx="2" fill="#4400bb" opacity=".9"/><rect x="66" y="90" width="42" height="1.5" rx="1" fill="#8844ff"/><rect x="126" y="108" width="34" height="5" rx="2" fill="#3300aa" opacity=".9"/><rect x="126" y="108" width="34" height="1.5" rx="1" fill="#7733ff"/><ellipse cx="97" cy="82" rx="4.5" ry="5.5" fill="#00ccff"/><rect x="93.5" y="87" width="7" height="12" fill="#0088bb"/><line x1="93.5" y1="92" x2="87" y2="98" stroke="#0088bb" stroke-width="2.2"/><line x1="100.5" y1="92" x2="107" y2="98" stroke="#0088bb" stroke-width="2.2"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#7733ff" opacity=".9">VOIDRUNNER</text></svg><span class="gc-rank">#2</span></div><div class="gc-body"><h3>VoidRunner</h3><div class="gc-author">Автор: <b>k1r4_code</b></div><div class="gc-tags"><span class="gtag">Runner</span><span class="gtag">Sci-Fi</span><span class="gtag">2D</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 5.6k</span><span class="gs">❤️ 892</span><span class="gs">⭐ 4.8</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('void');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('VoidRunner');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <!-- DragonCraft -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#180800"/><rect x="76" y="24" width="88" height="84" fill="#160a04"/><rect x="68" y="40" width="16" height="68" fill="#160a04"/><rect x="156" y="40" width="16" height="68" fill="#160a04"/><rect x="108" y="14" width="24" height="26" fill="#160a04"/><rect x="94" y="48" width="12" height="12" fill="#f08000" opacity=".75" rx="1"/><rect x="134" y="48" width="12" height="12" fill="#f08000" opacity=".75" rx="1"/><rect x="113" y="44" width="16" height="17" fill="#ffa020" opacity=".65" rx="1"/><ellipse cx="172" cy="42" rx="17" ry="12" fill="#8b0000"/><circle cx="184" cy="34" rx="9" r="9" fill="#8b0000"/><polygon points="188,26 184,18 192,22" fill="#8b0000"/><polygon points="155,33 136,14 160,44" fill="#6b0000" opacity=".9"/><ellipse cx="196" cy="40" rx="11" ry="4" fill="#ff6600" opacity=".7"/><ellipse cx="209" cy="40" rx="6" ry="3" fill="#ffaa00" opacity=".6"/><rect x="92" y="90" width="8" height="8" fill="#4488ff"/><rect x="90" y="98" width="11" height="14" fill="#2255cc"/><line x1="100" y1="102" x2="112" y2="89" stroke="#aaddff" stroke-width="2.5"/><rect x="0" y="122" width="240" height="13" fill="#221200"/><text x="120" y="132" text-anchor="middle" font-family="monospace" font-size="6" fill="#f08000" opacity=".85">DRAGONCRAFT RPG</text></svg><span class="gc-rank">#3</span></div><div class="gc-body"><h3>DragonCraft RPG</h3><div class="gc-author">Автор: <b>MikhailGames</b></div><div class="gc-tags"><span class="gtag">RPG</span><span class="gtag">Fantasy</span><span class="gtag">Pixel</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 4.2k</span><span class="gs">❤️ 611</span><span class="gs">⭐ 4.7</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('dragon');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('DragonCraft RPG');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <!-- NeonRacer -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#040406"/><line x1="120" y1="0" x2="48" y2="135" stroke="#141420" stroke-width="38"/><line x1="120" y1="0" x2="192" y2="135" stroke="#141420" stroke-width="38"/><line x1="120" y1="0" x2="48" y2="135" stroke="#dd0099" stroke-width="1.5" opacity=".55"/><line x1="120" y1="0" x2="192" y2="135" stroke="#00ddaa" stroke-width="1.5" opacity=".55"/><line x1="120" y1="0" x2="120" y2="135" stroke="#252530" stroke-width="2.5" stroke-dasharray="10,9"/><polygon points="110,72 130,72 126,94 114,94" fill="#bb00ee"/><rect x="112" y="69" width="18" height="5" rx="1.5" fill="#ee44ff"/><ellipse cx="117" cy="96" rx="4.5" ry="2.5" fill="#222"/><ellipse cx="123" cy="96" rx="4.5" ry="2.5" fill="#222"/><rect x="110" y="97" width="20" height="7" rx="1" fill="#ee44ff" opacity=".55"/><ellipse cx="117" cy="96" rx="2.5" ry="1.5" fill="#ff00bb" opacity=".45"/><ellipse cx="123" cy="96" rx="2.5" ry="1.5" fill="#ff00bb" opacity=".45"/><polygon points="55,88 70,88 66,106 58,106" fill="#0099dd" opacity=".45"/><polygon points="170,76 185,76 181,94 174,94" fill="#ff4400" opacity=".45"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#ff00aa" opacity=".9">NEON RACER</text></svg></div><div class="gc-body"><h3>NeonRacer</h3><div class="gc-author">Автор: <b>Oleg_1337</b></div><div class="gc-tags"><span class="gtag">Racing</span><span class="gtag">Arcade</span><span class="gtag">Neon</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 3.1k</span><span class="gs">❤️ 478</span><span class="gs">⭐ 4.5</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('neon');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('NeonRacer');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <!-- CryptoHeist -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#08060e"/><rect x="68" y="24" width="104" height="76" rx="3" fill="#14102a" stroke="#2e2058" stroke-width="1"/><rect x="73" y="29" width="94" height="50" rx="1.5" fill="#0a0816"/><rect x="102" y="34" width="36" height="5" rx="2" fill="#4422aa" opacity=".85"/><rect x="80" y="44" width="80" height="1.5" rx="1" fill="#2a1a55"/><rect x="80" y="50" width="55" height="1.5" rx="1" fill="#2a1a55"/><rect x="80" y="56" width="66" height="1.5" rx="1" fill="#2a1a55"/><rect x="80" y="62" width="44" height="1.5" rx="1" fill="#2a1a55"/><circle cx="120" cy="98" r="9" fill="#1e1838" stroke="#5533ff" stroke-width="1.5"/><line x1="120" y1="107" x2="120" y2="125" stroke="#5533ff" stroke-width="2"/><rect x="85" y="123" width="70" height="4" rx="1.5" fill="#14102a"/><ellipse cx="42" cy="67" rx="16" ry="20" fill="#14101e" stroke="#772288" stroke-width="1" opacity=".7"/><line x1="42" y1="47" x2="42" y2="34" stroke="#772288" stroke-width="1.5"/><circle cx="42" cy="32" r="3.5" fill="#772288"/><text x="120" y="132" text-anchor="middle" font-family="monospace" font-size="6" fill="#6633ff" opacity=".85">CRYPTO HEIST</text></svg></div><div class="gc-body"><h3>CryptoHeist</h3><div class="gc-author">Автор: <b>shadow_dev</b></div><div class="gc-tags"><span class="gtag">Stealth</span><span class="gtag">Puzzle</span><span class="gtag">2D</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 2.7k</span><span class="gs">❤️ 389</span><span class="gs">⭐ 4.4</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('crypto');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('CryptoHeist');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <!-- AstroBlast -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="sbg" cx="38%" cy="42%"><stop offset="0%" stop-color="#040018"/><stop offset="100%" stop-color="#000006"/></radialGradient></defs><rect width="240" height="135" fill="url(#sbg)"/><circle cx="9" cy="12" r=".9" fill="white" opacity=".65"/><circle cx="35" cy="5" r="1.2" fill="white" opacity=".8"/><circle cx="62" cy="20" r=".8" fill="white" opacity=".55"/><circle cx="108" cy="7" r=".9" fill="#aaddff" opacity=".7"/><circle cx="160" cy="16" r="1.2" fill="white" opacity=".6"/><circle cx="205" cy="6" r=".9" fill="white" opacity=".8"/><circle cx="230" cy="26" r=".8" fill="#aaddff" opacity=".55"/><circle cx="50" cy="60" r="34" fill="#182f5e"/><ellipse cx="50" cy="60" rx="44" ry="12" fill="none" stroke="#3d5e99" stroke-width="2.5" opacity=".55"/><circle cx="40" cy="44" rx="12" r="12" fill="#1a3060" opacity=".5"/><polygon points="155,64 136,98 174,98" fill="#ccd9ee"/><rect x="143" y="89" width="22" height="10" fill="#8899bb"/><ellipse cx="151" cy="100" rx="4.5" ry="6" fill="#0099ee" opacity=".7"/><ellipse cx="159" cy="100" rx="4.5" ry="6" fill="#0099ee" opacity=".7"/><ellipse cx="155" cy="71" rx="5.5" ry="4" fill="#99bbee" opacity=".8"/><rect x="153" y="38" width="3.5" height="11" rx="1.5" fill="#ffdd00"/><polygon points="210,42 224,38 232,50 224,60" fill="#3e2e1e"/><circle cx="218" cy="88" r="10" fill="#ff5500" opacity=".6"/><circle cx="218" cy="88" r="6.5" fill="#ffaa00" opacity=".7"/><circle cx="218" cy="88" r="3" fill="#ffff00" opacity=".8"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#3388ff" opacity=".85">ASTROBLAST</text></svg></div><div class="gc-body"><h3>AstroBlast</h3><div class="gc-author">Автор: <b>Pavel_XD</b></div><div class="gc-tags"><span class="gtag">Arcade</span><span class="gtag">Space</span><span class="gtag">2D</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 1.9k</span><span class="gs">❤️ 256</span><span class="gs">⭐ 4.3</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('astro');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('AstroBlast');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+    </div>
+  </div>
+
+  <!-- NEW -->
+  <div class="section" style="margin-bottom:50px">
+    <div class="sec-hd"><h2>✦ Новинки</h2><a onclick="go('new')">Смотреть все →</a></div>
+    <div class="grid">
+      <!-- IceBreaker -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ic1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#040c18"/><stop offset="100%" stop-color="#081428"/></linearGradient></defs><rect width="240" height="135" fill="url(#ic1)"/><polygon points="36,125 68,50 100,125" fill="#0c2233" stroke="#163850" stroke-width="1"/><polygon points="82,125 108,64 134,125" fill="#0c2233" stroke="#163850" stroke-width="1"/><polygon points="140,125 172,44 204,125" fill="#0c2233" stroke="#163850" stroke-width="1"/><polygon points="56,125 78,70 100,125" fill="#162f44" opacity=".6"/><polygon points="152,125 172,55 192,125" fill="#162f44" opacity=".6"/><circle cx="120" cy="28" r="15" fill="#88ccff" opacity=".12"/><polygon points="120,14 123,24 134,24 126,31 129,41 120,35 111,41 114,31 106,24 117,24" fill="#88ccff" opacity=".45"/><circle cx="120" cy="28" r="5" fill="#aaddff" opacity=".3"/><rect x="0" y="125" width="240" height="10" fill="#061020"/><text x="120" y="132" text-anchor="middle" font-family="monospace" font-size="6" fill="#3399cc" opacity=".85">ICEBREAKER</text></svg><span class="gc-badge b-new">NEW</span></div><div class="gc-body"><h3>IceBreaker</h3><div class="gc-author">Автор: <b>natasha_gd</b></div><div class="gc-tags"><span class="gtag">Puzzle</span><span class="gtag">Adventure</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 147</span><span class="gs">❤️ 22</span><span class="gs">⭐ 4.2</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('ice');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('IceBreaker');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <!-- SlenderHorror -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="slbg" cx="50%" cy="50%"><stop offset="0%" stop-color="#120004"/><stop offset="100%" stop-color="#040004"/></radialGradient><filter id="gl1"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="240" height="135" fill="url(#slbg)"/><line x1="24" y1="135" x2="24" y2="40" stroke="#0b0004" stroke-width="4.5"/><line x1="58" y1="135" x2="58" y2="24" stroke="#0b0004" stroke-width="3.5"/><line x1="182" y1="135" x2="182" y2="33" stroke="#0b0004" stroke-width="4.5"/><line x1="216" y1="135" x2="216" y2="17" stroke="#0b0004" stroke-width="3.5"/><ellipse cx="120" cy="128" rx="110" ry="18" fill="rgba(70,0,0,.2)"/><rect x="114" y="40" width="12" height="46" fill="#dcdcdc" opacity=".9" filter="url(#gl1)"/><ellipse cx="120" cy="37" rx="9" ry="10" fill="#d0d0d0" opacity=".9" filter="url(#gl1)"/><line x1="114" y1="57" x2="82" y2="77" stroke="#bbb" stroke-width="2.2" opacity=".75"/><line x1="126" y1="57" x2="158" y2="77" stroke="#bbb" stroke-width="2.2" opacity=".75"/><line x1="117" y1="86" x2="111" y2="115" stroke="#bbb" stroke-width="2.2" opacity=".7"/><line x1="123" y1="86" x2="129" y2="115" stroke="#bbb" stroke-width="2.2" opacity=".7"/><circle cx="115" cy="35" r="2.5" fill="red" opacity=".9" filter="url(#gl1)"/><circle cx="125" cy="35" r="2.5" fill="red" opacity=".9" filter="url(#gl1)"/><circle cx="120" cy="20" r="12" fill="none" stroke="#550000" stroke-width="1.2" opacity=".45"/><rect x="96" y="106" width="14" height="18" fill="#ece4c0" opacity=".6" rx="1"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#bb0000" opacity=".85">SLENDER HORROR</text></svg><span class="gc-badge b-new">NEW</span></div><div class="gc-body"><h3>SlenderHorror</h3><div class="gc-author">Автор: <b>Denis Savkin</b></div><div class="gc-tags"><span class="gtag">Horror</span><span class="gtag">Психологический</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 114</span><span class="gs">❤️ 20</span><span class="gs">⭐ 4.7</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('slender');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('SlenderHorror');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <!-- DeepWater -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#000912"/><stop offset="100%" stop-color="#00030c"/></linearGradient></defs><rect width="240" height="135" fill="url(#dw2)"/><ellipse cx="120" cy="52" rx="80" ry="44" fill="#001630" opacity=".7"/><ellipse cx="120" cy="46" rx="55" ry="30" fill="#002040" opacity=".8"/><ellipse cx="120" cy="40" rx="34" ry="20" fill="#003060" opacity=".88"/><ellipse cx="120" cy="33" rx="17" ry="11" fill="#004488"/><circle cx="120" cy="27" r="7" fill="#0066aa"/><line x1="120" y1="68" x2="68" y2="120" stroke="#004488" stroke-width="1.2" opacity=".4"/><line x1="120" y1="68" x2="172" y2="120" stroke="#004488" stroke-width="1.2" opacity=".4"/><circle cx="46" cy="104" r="5.5" fill="#0088cc" opacity=".18"/><circle cx="190" cy="88" r="3.5" fill="#0088cc" opacity=".18"/><ellipse cx="120" cy="132" rx="110" ry="8" fill="#000c1e" opacity=".8"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#0077bb" opacity=".85">DEEP WATER</text></svg><span class="gc-badge b-new">NEW</span></div><div class="gc-body"><h3>DeepWater</h3><div class="gc-author">Автор: <b>marina_dev</b></div><div class="gc-tags"><span class="gtag">Survival</span><span class="gtag">Horror</span><span class="gtag">3D</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 89</span><span class="gs">❤️ 14</span><span class="gs">⭐ 4.0</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('deep');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('DeepWater');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <!-- ZombieEscape -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#0a0408"/><rect x="40" y="30" width="160" height="75" fill="#110810" stroke="#280820" stroke-width="1"/><rect x="48" y="38" width="60" height="38" fill="#0d060c"/><rect x="132" y="38" width="60" height="38" fill="#0d060c"/><rect x="108" y="50" width="24" height="52" fill="#0d060c"/><rect x="40" y="105" width="160" height="30" fill="#0a0408"/><rect x="80" y="90" width="80" height="45" fill="#0d060c"/><rect x="88" y="98" width="20" height="30" fill="#080408"/><rect x="132" y="98" width="20" height="30" fill="#080408"/><ellipse cx="75" cy="82" rx="10" ry="12" fill="#2a1018" stroke="#550028" stroke-width="1"/><circle cx="71" cy="78" r="2" fill="#ff0044" opacity=".8"/><circle cx="79" cy="78" r="2" fill="#ff0044" opacity=".8"/><ellipse cx="165" cy="78" rx="10" ry="12" fill="#2a1018" stroke="#550028" stroke-width="1"/><circle cx="161" cy="74" r="2" fill="#ff0044" opacity=".8"/><circle cx="169" cy="74" r="2" fill="#ff0044" opacity=".8"/><ellipse cx="120" cy="40" rx="8" ry="10" fill="#2a1018"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#880022" opacity=".85">ZOMBIE ESCAPE</text></svg></div><div class="gc-body"><h3>ZombieEscape</h3><div class="gc-author">Автор: <b>SergeyPro</b></div><div class="gc-tags"><span class="gtag">Horror</span><span class="gtag">Action</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 63</span><span class="gs">❤️ 8</span><span class="gs">⭐ 3.9</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('zombie');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('ZombieEscape');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOP ═══════════ -->
+<div class="page" id="page-top">
+  <div class="section" style="margin-bottom:50px">
+    <div class="sec-hd"><h2>🏆 Топ игры платформы</h2><span style="font-size:.75rem;color:var(--muted)">По просмотрам за всё время</span></div>
+    <div class="top-list">
+      <div class="ti"><div class="ti-rank g">1</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#0a0f08"/><polygon points="2,46 12,18 22,46" fill="#0b1608"/><polygon points="24,46 34,12 44,46" fill="#0b1608"/><circle cx="36" cy="10" r="6" fill="#c8e066" opacity=".4"/></svg></div><div class="ti-info"><h4>DarkWoods 2</h4><p>Artem_dev · Survival Horror · 2026</p></div><div class="ti-right"><div class="ti-views">1 284 👁</div><div class="ti-likes">183 ❤️ · ⭐ 4.9</div></div></div>
+      <div class="ti"><div class="ti-rank s">2</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#040012"/><ellipse cx="34" cy="23" rx="10" ry="13" fill="rgba(100,0,255,.25)"/><rect x="2" y="34" width="18" height="4" rx="1.5" fill="#3300aa" opacity=".9"/><rect x="2" y="26" width="14" height="4" rx="1.5" fill="#4400bb" opacity=".9"/></svg></div><div class="ti-info"><h4>VoidRunner</h4><p>k1r4_code · Sci-Fi Runner · 2025</p></div><div class="ti-right"><div class="ti-views">5 638 👁</div><div class="ti-likes">892 ❤️ · ⭐ 4.8</div></div></div>
+      <div class="ti"><div class="ti-rank b">3</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#180800"/><rect x="13" y="8" width="20" height="18" fill="#130804"/><ellipse cx="36" cy="14" rx="6" ry="4" fill="#8b0000"/><ellipse cx="40" cy="14" rx="4" ry="1.5" fill="#ff6600" opacity=".7"/><rect x="16" y="32" width="3" height="3" fill="#4488ff"/><rect x="15" y="35" width="5" height="6" fill="#2255cc"/></svg></div><div class="ti-info"><h4>DragonCraft RPG</h4><p>MikhailGames · RPG Fantasy · 2025</p></div><div class="ti-right"><div class="ti-views">4 201 👁</div><div class="ti-likes">611 ❤️ · ⭐ 4.7</div></div></div>
+      <div class="ti"><div class="ti-rank" style="color:var(--muted)">4</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#040406"/><line x1="23" y1="0" x2="8" y2="46" stroke="#141420" stroke-width="14"/><line x1="23" y1="0" x2="38" y2="46" stroke="#141420" stroke-width="14"/><polygon points="19,23 27,23 25,33 21,33" fill="#bb00ee"/></svg></div><div class="ti-info"><h4>NeonRacer</h4><p>Oleg_1337 · Racing Arcade · 2026</p></div><div class="ti-right"><div class="ti-views">3 180 👁</div><div class="ti-likes">478 ❤️ · ⭐ 4.5</div></div></div>
+      <div class="ti"><div class="ti-rank" style="color:var(--muted)">5</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#08060e"/><rect x="10" y="10" width="26" height="22" rx="2" fill="#14102a" stroke="#2e2058" stroke-width="1"/><circle cx="23" cy="36" r="5" fill="#1e1838" stroke="#5533ff" stroke-width="1.2"/></svg></div><div class="ti-info"><h4>CryptoHeist</h4><p>shadow_dev · Stealth Puzzle · 2026</p></div><div class="ti-right"><div class="ti-views">2 744 👁</div><div class="ti-likes">389 ❤️ · ⭐ 4.4</div></div></div>
+      <div class="ti"><div class="ti-rank" style="color:var(--muted)">6</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#040018"/><circle cx="12" cy="22" r="12" fill="#182f5e"/><polygon points="28,20 20,34 36,34" fill="#ccd9ee"/><ellipse cx="28" cy="18" rx="4" ry="2.5" fill="#99bbee" opacity=".8"/></svg></div><div class="ti-info"><h4>AstroBlast</h4><p>Pavel_XD · Arcade Space · 2025</p></div><div class="ti-right"><div class="ti-views">1 923 👁</div><div class="ti-likes">256 ❤️ · ⭐ 4.3</div></div></div>
+      <div class="ti"><div class="ti-rank" style="color:var(--muted)">7</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#040c18"/><polygon points="6,42 20,16 34,42" fill="#0c2233" stroke="#163850" stroke-width="1"/><polygon points="22,40 34,20 46,40" fill="#0c2233" opacity=".7"/></svg></div><div class="ti-info"><h4>IceBreaker</h4><p>natasha_gd · Puzzle Adventure · 2026</p></div><div class="ti-right"><div class="ti-views">847 👁</div><div class="ti-likes">114 ❤️ · ⭐ 4.2</div></div></div>
+      <div class="ti"><div class="ti-rank" style="color:var(--muted)">8</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#0a0408"/><rect x="8" y="8" width="30" height="20" fill="#110810" stroke="#280820" stroke-width="1"/><rect x="16" y="28" width="14" height="18" fill="#0d060c"/><ellipse cx="12" cy="24" rx="4" ry="5" fill="#2a1018" stroke="#550028" stroke-width="1"/><circle cx="10" cy="22" r="1.5" fill="#ff0044" opacity=".8"/></svg></div><div class="ti-info"><h4>ZombieEscape</h4><p>SergeyPro · Horror Action · 2026</p></div><div class="ti-right"><div class="ti-views">532 👁</div><div class="ti-likes">71 ❤️ · ⭐ 3.9</div></div></div>
+      <div class="ti"><div class="ti-rank" style="color:var(--muted)">9</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#100500"/><polygon points="23,4 29,18 42,18 31,26 35,40 23,33 11,40 15,26 4,18 17,18" fill="#cc2200"/><circle cx="23" cy="22" r="6" fill="#ff6600" opacity=".85"/></svg></div><div class="ti-info"><h4>HellDungeon</h4><p>Oleg_1337 · RPG Dungeon · 2025</p></div><div class="ti-right"><div class="ti-views">418 👁</div><div class="ti-likes">58 ❤️ · ⭐ 3.8</div></div></div>
+      <div class="ti"><div class="ti-rank" style="color:var(--muted)">10</div><div class="ti-icon"><svg viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg"><rect width="46" height="46" fill="#000912"/><ellipse cx="23" cy="20" rx="17" ry="10" fill="#001630" opacity=".7"/><ellipse cx="23" cy="16" rx="10" ry="7" fill="#003060" opacity=".88"/><circle cx="23" cy="11" r="5" fill="#0066aa"/></svg></div><div class="ti-info"><h4>DeepWater</h4><p>marina_dev · Survival Horror · 2026</p></div><div class="ti-right"><div class="ti-views">361 👁</div><div class="ti-likes">47 ❤️ · ⭐ 4.0</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ NEW ═══════════ -->
+<div class="page" id="page-new">
+  <div class="section" style="margin-bottom:50px">
+    <div class="sec-hd"><h2>✦ Новинки 2026</h2></div>
+    <div class="grid">
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="slbg2" cx="50%" cy="50%"><stop offset="0%" stop-color="#120004"/><stop offset="100%" stop-color="#040004"/></radialGradient></defs><rect width="240" height="135" fill="url(#slbg2)"/><line x1="24" y1="135" x2="24" y2="40" stroke="#0b0004" stroke-width="4.5"/><line x1="58" y1="135" x2="58" y2="24" stroke="#0b0004" stroke-width="3.5"/><line x1="182" y1="135" x2="182" y2="33" stroke="#0b0004" stroke-width="4.5"/><line x1="216" y1="135" x2="216" y2="17" stroke="#0b0004" stroke-width="3.5"/><rect x="114" y="40" width="12" height="46" fill="#dcdcdc" opacity=".9"/><ellipse cx="120" cy="37" rx="9" ry="10" fill="#d0d0d0" opacity=".9"/><circle cx="115" cy="35" r="2.5" fill="red" opacity=".9"/><circle cx="125" cy="35" r="2.5" fill="red" opacity=".9"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#bb0000" opacity=".85">SLENDER HORROR</text></svg><span class="gc-badge b-new">NEW</span></div><div class="gc-body"><h3>SlenderHorror</h3><div class="gc-author">Автор: <b>Denis Savkin</b></div><div class="gc-tags"><span class="gtag">Horror</span><span class="gtag">Психологический</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 114</span><span class="gs">❤️ 20</span><span class="gs">⭐ 4.7</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('slender');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('SlenderHorror');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ic2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#040c18"/><stop offset="100%" stop-color="#081428"/></linearGradient></defs><rect width="240" height="135" fill="url(#ic2)"/><polygon points="36,125 68,50 100,125" fill="#0c2233" stroke="#163850" stroke-width="1"/><polygon points="140,125 172,44 204,125" fill="#0c2233" stroke="#163850" stroke-width="1"/><polygon points="120,14 123,24 134,24 126,31 129,41 120,35 111,41 114,31 106,24 117,24" fill="#88ccff" opacity=".45"/><text x="120" y="132" text-anchor="middle" font-family="monospace" font-size="6" fill="#3399cc" opacity=".85">ICEBREAKER</text></svg><span class="gc-badge b-new">NEW</span></div><div class="gc-body"><h3>IceBreaker</h3><div class="gc-author">Автор: <b>natasha_gd</b></div><div class="gc-tags"><span class="gtag">Puzzle</span><span class="gtag">Adventure</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 147</span><span class="gs">❤️ 22</span><span class="gs">⭐ 4.2</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('ice');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('IceBreaker');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#050508"/><line x1="120" y1="0" x2="48" y2="135" stroke="#141420" stroke-width="38"/><line x1="120" y1="0" x2="192" y2="135" stroke="#141420" stroke-width="38"/><line x1="120" y1="0" x2="48" y2="135" stroke="#dd0099" stroke-width="1.5" opacity=".55"/><line x1="120" y1="0" x2="192" y2="135" stroke="#00ddaa" stroke-width="1.5" opacity=".55"/><polygon points="110,72 130,72 126,94 114,94" fill="#bb00ee"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#ff00aa" opacity=".9">NEON RACER</text></svg><span class="gc-badge b-new">NEW</span></div><div class="gc-body"><h3>NeonRacer</h3><div class="gc-author">Автор: <b>Oleg_1337</b></div><div class="gc-tags"><span class="gtag">Racing</span><span class="gtag">Arcade</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 3.1k</span><span class="gs">❤️ 478</span><span class="gs">⭐ 4.5</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('neon');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('NeonRacer');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#000912"/><ellipse cx="120" cy="52" rx="80" ry="44" fill="#001630" opacity=".7"/><ellipse cx="120" cy="40" rx="34" ry="20" fill="#003060"/><circle cx="120" cy="27" r="7" fill="#0066aa"/><line x1="120" y1="68" x2="68" y2="120" stroke="#004488" stroke-width="1.2" opacity=".4"/><line x1="120" y1="68" x2="172" y2="120" stroke="#004488" stroke-width="1.2" opacity=".4"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#0077bb" opacity=".85">DEEP WATER</text></svg><span class="gc-badge b-new">NEW</span></div><div class="gc-body"><h3>DeepWater</h3><div class="gc-author">Автор: <b>marina_dev</b></div><div class="gc-tags"><span class="gtag">Survival</span><span class="gtag">Horror</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 89</span><span class="gs">❤️ 14</span><span class="gs">⭐ 4.0</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('deep');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('DeepWater');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ HORROR ═══════════ -->
+<div class="page" id="page-horror">
+  <div class="section" style="margin-bottom:50px">
+    <div class="g-hero"><div class="g-hero-icon">🩸</div><div><h2>Хоррор</h2><p>Страшные, психологические и атмосферные игры жанра Horror.</p></div></div>
+    <div class="grid">
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dw3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0a0f08"/><stop offset="100%" stop-color="#182010"/></linearGradient></defs><rect width="240" height="135" fill="url(#dw3)"/><polygon points="0,135 14,72 28,135" fill="#0b1508" opacity=".85"/><polygon points="16,135 32,52 48,135" fill="#0c1a08"/><polygon points="192,135 208,44 224,135" fill="#0b1508"/><rect x="32" y="44" width="5" height="91" fill="#050d04"/><polygon points="20,86 34,30 48,86" fill="#081304"/><ellipse cx="120" cy="90" rx="4.5" ry="6" fill="#050604"/><rect x="117" y="96" width="5.5" height="15" fill="#050604"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#3a6a1a" opacity=".8">DARKWOODS 2</text></svg><span class="gc-badge b-hot">🔥 ТОП</span></div><div class="gc-body"><h3>DarkWoods 2</h3><div class="gc-author">Автор: <b>Artem_dev</b></div><div class="gc-tags"><span class="gtag">Survival</span><span class="gtag">Horror</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 1.2k</span><span class="gs">❤️ 183</span><span class="gs">⭐ 4.9</span></div><button class="btn-play" onclick="openL('DarkWoods 2')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="slbg3" cx="50%" cy="50%"><stop offset="0%" stop-color="#120004"/><stop offset="100%" stop-color="#040004"/></radialGradient></defs><rect width="240" height="135" fill="url(#slbg3)"/><line x1="24" y1="135" x2="24" y2="40" stroke="#0b0004" stroke-width="4.5"/><line x1="182" y1="135" x2="182" y2="33" stroke="#0b0004" stroke-width="4.5"/><rect x="114" y="40" width="12" height="46" fill="#dcdcdc" opacity=".9"/><ellipse cx="120" cy="37" rx="9" ry="10" fill="#d0d0d0" opacity=".9"/><circle cx="115" cy="35" r="2.5" fill="red" opacity=".9"/><circle cx="125" cy="35" r="2.5" fill="red" opacity=".9"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#bb0000" opacity=".85">SLENDER HORROR</text></svg><span class="gc-badge b-new">NEW</span></div><div class="gc-body"><h3>SlenderHorror</h3><div class="gc-author">Автор: <b>Denis Savkin</b></div><div class="gc-tags"><span class="gtag">Horror</span><span class="gtag">Психологический</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 114</span><span class="gs">❤️ 20</span><span class="gs">⭐ 4.7</span></div><div class="gc-btns"><button class="btn-cmt" onclick="openC('slender');event.stopPropagation()">💬</button><button class="btn-play" onclick="openL('SlenderHorror');event.stopPropagation()">▶ Играть</button></div></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#000912"/><ellipse cx="120" cy="52" rx="80" ry="44" fill="#001630" opacity=".7"/><ellipse cx="120" cy="40" rx="34" ry="20" fill="#003060"/><circle cx="120" cy="27" r="7" fill="#0066aa"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#0077bb" opacity=".85">DEEP WATER</text></svg></div><div class="gc-body"><h3>DeepWater</h3><div class="gc-author">Автор: <b>marina_dev</b></div><div class="gc-tags"><span class="gtag">Survival</span><span class="gtag">Horror</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 89</span><span class="gs">❤️ 14</span><span class="gs">⭐ 4.0</span></div><button class="btn-play" onclick="openL('DeepWater')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#0a0408"/><rect x="40" y="30" width="160" height="75" fill="#110810" stroke="#280820" stroke-width="1"/><rect x="80" y="90" width="80" height="45" fill="#0d060c"/><ellipse cx="75" cy="82" rx="10" ry="12" fill="#2a1018" stroke="#550028" stroke-width="1"/><circle cx="71" cy="78" r="2" fill="#ff0044" opacity=".8"/><circle cx="169" cy="74" r="2" fill="#ff0044" opacity=".8"/><ellipse cx="165" cy="78" rx="10" ry="12" fill="#2a1018" stroke="#550028" stroke-width="1"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#880022" opacity=".85">ZOMBIE ESCAPE</text></svg></div><div class="gc-body"><h3>ZombieEscape</h3><div class="gc-author">Автор: <b>SergeyPro</b></div><div class="gc-tags"><span class="gtag">Horror</span><span class="gtag">Action</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 63</span><span class="gs">❤️ 8</span><span class="gs">⭐ 3.9</span></div><button class="btn-play" onclick="openL('ZombieEscape')">▶ Играть</button></div></div></div>
+      <!-- HauntedMansion -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#080508"/><rect x="60" y="25" width="120" height="90" fill="#100c14" stroke="#220a22" stroke-width="1"/><rect x="68" y="30" width="104" height="60" fill="#0a0810"/><rect x="60" y="20" width="120" height="10" fill="#0e0a12"/><rect x="100" y="15" width="40" height="14" fill="#0e0a12"/><rect x="116" y="10" width="8" height="10" fill="#0e0a12"/><rect x="75" y="42" width="18" height="20" fill="#1a1020" stroke="#330a33" stroke-width="1"/><rect x="147" y="42" width="18" height="20" fill="#ff8800" opacity=".15" rx="1"/><rect x="103" y="50" width="34" height="30" fill="#0a0810"/><rect x="115" y="80" width="10" height="35" fill="#0a0810"/><ellipse cx="70" cy="30" rx="6" ry="8" fill="rgba(200,200,255,.05)"/><ellipse cx="170" cy="35" rx="5" ry="7" fill="rgba(200,200,255,.05)"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#880088" opacity=".85">HAUNTED MANSION</text></svg></div><div class="gc-body"><h3>HauntedMansion</h3><div class="gc-author">Автор: <b>ghost_dev</b></div><div class="gc-tags"><span class="gtag">Horror</span><span class="gtag">Mystery</span><span class="gtag">3D</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 287</span><span class="gs">❤️ 44</span><span class="gs">⭐ 4.3</span></div><button class="btn-play" onclick="openL('HauntedMansion')">▶ Играть</button></div></div></div>
+      <!-- FearRoom -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#060408"/><rect x="20" y="20" width="200" height="95" fill="#100810" stroke="#2a0a2a" stroke-width="1.5"/><rect x="40" y="35" width="60" height="50" fill="#0a060c"/><rect x="140" y="35" width="60" height="50" fill="#0a060c"/><rect x="105" y="50" width="30" height="55" fill="#0a060c"/><line x1="120" y1="50" x2="120" y2="20" stroke="#330033" stroke-width="1" opacity=".5"/><circle cx="120" cy="48" r="4" fill="#440044" opacity=".6"/><rect x="0" y="115" width="240" height="20" fill="#080408"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#660066" opacity=".85">FEAR ROOM</text></svg></div><div class="gc-body"><h3>FearRoom</h3><div class="gc-author">Автор: <b>dark_pixel</b></div><div class="gc-tags"><span class="gtag">Horror</span><span class="gtag">Escape</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 193</span><span class="gs">❤️ 28</span><span class="gs">⭐ 4.1</span></div><button class="btn-play" onclick="openL('FearRoom')">▶ Играть</button></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ARCADE ═══════════ -->
+<div class="page" id="page-arcade">
+  <div class="section" style="margin-bottom:50px">
+    <div class="g-hero"><div class="g-hero-icon">🕹️</div><div><h2>Аркады</h2><p>Быстрые, динамичные игры с простым управлением и высоким скиллом.</p></div></div>
+    <div class="grid">
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#040406"/><line x1="120" y1="0" x2="48" y2="135" stroke="#141420" stroke-width="38"/><line x1="120" y1="0" x2="192" y2="135" stroke="#141420" stroke-width="38"/><line x1="120" y1="0" x2="48" y2="135" stroke="#dd0099" stroke-width="1.5" opacity=".55"/><line x1="120" y1="0" x2="192" y2="135" stroke="#00ddaa" stroke-width="1.5" opacity=".55"/><polygon points="110,72 130,72 126,94 114,94" fill="#bb00ee"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#ff00aa" opacity=".9">NEON RACER</text></svg><span class="gc-badge b-hot">🔥 ТОП</span></div><div class="gc-body"><h3>NeonRacer</h3><div class="gc-author">Автор: <b>Oleg_1337</b></div><div class="gc-tags"><span class="gtag">Racing</span><span class="gtag">Arcade</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 3.1k</span><span class="gs">❤️ 478</span><span class="gs">⭐ 4.5</span></div><button class="btn-play" onclick="openL('NeonRacer')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="sbg2" cx="38%" cy="42%"><stop offset="0%" stop-color="#040018"/><stop offset="100%" stop-color="#000006"/></radialGradient></defs><rect width="240" height="135" fill="url(#sbg2)"/><circle cx="50" cy="60" r="34" fill="#182f5e"/><polygon points="155,64 136,98 174,98" fill="#ccd9ee"/><ellipse cx="155" cy="71" rx="5.5" ry="4" fill="#99bbee" opacity=".8"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#3388ff" opacity=".85">ASTROBLAST</text></svg></div><div class="gc-body"><h3>AstroBlast</h3><div class="gc-author">Автор: <b>Pavel_XD</b></div><div class="gc-tags"><span class="gtag">Arcade</span><span class="gtag">Space</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 1.9k</span><span class="gs">❤️ 256</span><span class="gs">⭐ 4.3</span></div><button class="btn-play" onclick="openL('AstroBlast')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#080508"/><rect x="20" y="55" width="200" height="20" fill="#1a0a2a" opacity=".8"/><rect x="20" y="40" width="200" height="20" fill="#1a0a2a" opacity=".5"/><rect x="20" y="70" width="200" height="20" fill="#1a0a2a" opacity=".5"/><rect x="108" y="30" width="24" height="75" fill="#1a0a2a" opacity=".8"/><circle cx="120" cy="67" r="14" fill="#cc00aa"/><circle cx="120" cy="67" r="9" fill="#220022"/><circle cx="116" cy="63" r="2.5" fill="#ff44ff"/><circle cx="124" cy="63" r="2.5" fill="#ff44ff"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#cc00aa" opacity=".9">PACMAN REMIX</text></svg></div><div class="gc-body"><h3>PacmanRemix</h3><div class="gc-author">Автор: <b>retro_gamer</b></div><div class="gc-tags"><span class="gtag">Arcade</span><span class="gtag">Retro</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 201</span><span class="gs">❤️ 33</span><span class="gs">⭐ 4.1</span></div><button class="btn-play" onclick="openL('PacmanRemix')">▶ Играть</button></div></div></div>
+      <!-- BubbleShooter -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#060210"/><circle cx="50" cy="40" r="16" fill="#330066" stroke="#6600cc" stroke-width="1.5" opacity=".8"/><circle cx="50" cy="40" r="9" fill="#220044" opacity=".9"/><circle cx="46" cy="36" r="3" fill="#aa44ff" opacity=".5"/><circle cx="120" cy="55" r="20" fill="#004433" stroke="#00cc88" stroke-width="1.5" opacity=".8"/><circle cx="120" cy="55" r="11" fill="#002222" opacity=".9"/><circle cx="114" cy="50" r="4" fill="#00ffaa" opacity=".4"/><circle cx="190" cy="35" r="14" fill="#440000" stroke="#cc0044" stroke-width="1.5" opacity=".8"/><circle cx="190" cy="35" r="8" fill="#220000" opacity=".9"/><circle cx="70" cy="90" r="12" fill="#004400" stroke="#00aa44" stroke-width="1.5" opacity=".7"/><circle cx="160" cy="85" r="18" fill="#330033" stroke="#aa00aa" stroke-width="1.5" opacity=".7"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#8844ff" opacity=".85">BUBBLE SHOOTER</text></svg></div><div class="gc-body"><h3>BubbleShooter</h3><div class="gc-author">Автор: <b>casual_dev</b></div><div class="gc-tags"><span class="gtag">Arcade</span><span class="gtag">Casual</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 412</span><span class="gs">❤️ 66</span><span class="gs">⭐ 4.0</span></div><button class="btn-play" onclick="openL('BubbleShooter')">▶ Играть</button></div></div></div>
+      <!-- PixelJump -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#05080e"/><rect x="0" y="110" width="60" height="8" rx="2" fill="#1a2a44"/><rect x="80" y="88" width="50" height="8" rx="2" fill="#1a2a44"/><rect x="150" y="100" width="40" height="8" rx="2" fill="#1a2a44"/><rect x="200" y="75" width="40" height="8" rx="2" fill="#1a2a44"/><rect x="0" y="110" width="60" height="2" rx="1" fill="#4488ff" opacity=".7"/><rect x="80" y="88" width="50" height="2" rx="1" fill="#4488ff" opacity=".7"/><rect x="150" y="100" width="40" height="2" rx="1" fill="#4488ff" opacity=".7"/><rect x="200" y="75" width="40" height="2" rx="1" fill="#4488ff" opacity=".7"/><rect x="96" y="80" width="10" height="10" fill="#ff8800"/><rect x="98" y="70" width="6" height="10" fill="#ff8800"/><rect x="94" y="88" width="4" height="6" fill="#ff8800"/><rect x="102" y="88" width="4" height="6" fill="#ff8800"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#4488ff" opacity=".85">PIXEL JUMP</text></svg></div><div class="gc-body"><h3>PixelJump</h3><div class="gc-author">Автор: <b>retro_gamer</b></div><div class="gc-tags"><span class="gtag">Arcade</span><span class="gtag">Платформер</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 334</span><span class="gs">❤️ 51</span><span class="gs">⭐ 4.2</span></div><button class="btn-play" onclick="openL('PixelJump')">▶ Играть</button></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RPG ═══════════ -->
+<div class="page" id="page-rpg">
+  <div class="section" style="margin-bottom:50px">
+    <div class="g-hero"><div class="g-hero-icon">⚔️</div><div><h2>RPG</h2><p>Ролевые игры с прокачкой, квестами и глубоким лором.</p></div></div>
+    <div class="grid">
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#180800"/><rect x="76" y="24" width="88" height="84" fill="#160a04"/><rect x="108" y="14" width="24" height="26" fill="#160a04"/><rect x="94" y="48" width="12" height="12" fill="#f08000" opacity=".75" rx="1"/><rect x="134" y="48" width="12" height="12" fill="#f08000" opacity=".75" rx="1"/><ellipse cx="172" cy="42" rx="17" ry="12" fill="#8b0000"/><ellipse cx="196" cy="40" rx="11" ry="4" fill="#ff6600" opacity=".7"/><rect x="92" y="90" width="8" height="8" fill="#4488ff"/><line x1="100" y1="102" x2="112" y2="89" stroke="#aaddff" stroke-width="2.5"/><rect x="0" y="122" width="240" height="13" fill="#221200"/><text x="120" y="132" text-anchor="middle" font-family="monospace" font-size="6" fill="#f08000" opacity=".85">DRAGONCRAFT RPG</text></svg><span class="gc-badge b-hot">🔥 ТОП</span></div><div class="gc-body"><h3>DragonCraft RPG</h3><div class="gc-author">Автор: <b>MikhailGames</b></div><div class="gc-tags"><span class="gtag">RPG</span><span class="gtag">Fantasy</span><span class="gtag">Pixel</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 654</span><span class="gs">❤️ 98</span><span class="gs">⭐ 4.7</span></div><button class="btn-play" onclick="openL('DragonCraft RPG')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#100500"/><polygon points="120,10 136,54 182,54 146,78 160,124 120,100 80,124 94,78 58,54 104,54" fill="#cc2200"/><circle cx="120" cy="66" r="16" fill="#ff6600" opacity=".7"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#ff6600" opacity=".9">HELL DUNGEON</text></svg></div><div class="gc-body"><h3>HellDungeon</h3><div class="gc-author">Автор: <b>Oleg_1337</b></div><div class="gc-tags"><span class="gtag">RPG</span><span class="gtag">Dungeon</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 58</span><span class="gs">❤️ 11</span><span class="gs">⭐ 3.8</span></div><button class="btn-play" onclick="openL('HellDungeon')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#060414"/><rect x="50" y="30" width="140" height="75" rx="2" fill="#0e0820"/><rect x="58" y="38" width="70" height="45" fill="#080514"/><rect x="136" y="38" width="46" height="45" fill="#080514"/><rect x="92" y="22" width="56" height="22" fill="#0e0820"/><circle cx="98" cy="82" rx="8" r="8" fill="#00aaff" opacity=".3"/><circle cx="174" cy="60" rx="6" r="6" fill="#ff6600" opacity=".3"/><rect x="88" y="105" width="64" height="20" rx="2" fill="#0a0618"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#6633ff" opacity=".85">TOWER WARS</text></svg></div><div class="gc-body"><h3>TowerWars</h3><div class="gc-author">Автор: <b>strat_master</b></div><div class="gc-tags"><span class="gtag">Strategy</span><span class="gtag">RPG</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 177</span><span class="gs">❤️ 26</span><span class="gs">⭐ 4.0</span></div><button class="btn-play" onclick="openL('TowerWars')">▶ Играть</button></div></div></div>
+      <!-- ShadowQuest -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#080510"/><circle cx="120" cy="50" r="35" fill="#0d0a20" stroke="#221a44" stroke-width="1"/><polygon points="120,20 127,40 148,40 131,52 138,72 120,60 102,72 109,52 92,40 113,40" fill="#3322aa" opacity=".7"/><polygon points="120,25 125,41 142,41 129,50 134,66 120,57 106,66 111,50 98,41 115,41" fill="#5544cc" opacity=".6"/><circle cx="120" cy="47" r="8" fill="#7766ee" opacity=".5"/><rect x="0" y="105" width="240" height="30" fill="#060410"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#6655ff" opacity=".85">SHADOW QUEST</text></svg></div><div class="gc-body"><h3>ShadowQuest</h3><div class="gc-author">Автор: <b>rpg_master_v</b></div><div class="gc-tags"><span class="gtag">RPG</span><span class="gtag">Dark Fantasy</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 321</span><span class="gs">❤️ 48</span><span class="gs">⭐ 4.4</span></div><button class="btn-play" onclick="openL('ShadowQuest')">▶ Играть</button></div></div></div>
+      <!-- RuneForge -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#0a0808"/><rect x="70" y="30" width="100" height="70" rx="2" fill="#1a1008" stroke="#3a2208" stroke-width="1"/><line x1="120" y1="30" x2="120" y2="100" stroke="#3a2208" stroke-width="1"/><line x1="70" y1="65" x2="170" y2="65" stroke="#3a2208" stroke-width="1"/><rect x="78" y="37" width="34" height="20" fill="#0e0a04"/><text x="95" y="51" text-anchor="middle" font-family="monospace" font-size="8" fill="#cc8800" opacity=".6">ᚱ</text><rect x="128" y="37" width="34" height="20" fill="#0e0a04"/><text x="145" y="51" text-anchor="middle" font-family="monospace" font-size="8" fill="#cc8800" opacity=".6">ᚦ</text><rect x="78" y="71" width="34" height="20" fill="#0e0a04"/><text x="95" y="85" text-anchor="middle" font-family="monospace" font-size="8" fill="#cc4400" opacity=".6">ᚨ</text><rect x="128" y="71" width="34" height="20" fill="#0e0a04"/><text x="145" y="85" text-anchor="middle" font-family="monospace" font-size="8" fill="#cc8800" opacity=".6">ᚷ</text><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#cc8800" opacity=".85">RUNE FORGE</text></svg></div><div class="gc-body"><h3>RuneForge</h3><div class="gc-author">Автор: <b>norse_coder</b></div><div class="gc-tags"><span class="gtag">RPG</span><span class="gtag">Крафт</span><span class="gtag">Viking</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 198</span><span class="gs">❤️ 31</span><span class="gs">⭐ 4.1</span></div><button class="btn-play" onclick="openL('RuneForge')">▶ Играть</button></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PUZZLE ═══════════ -->
+<div class="page" id="page-puzzle">
+  <div class="section" style="margin-bottom:50px">
+    <div class="g-hero"><div class="g-hero-icon">🧩</div><div><h2>Головоломки</h2><p>Игры на логику, внимание и нестандартное мышление.</p></div></div>
+    <div class="grid">
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ic3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#040c18"/><stop offset="100%" stop-color="#081428"/></linearGradient></defs><rect width="240" height="135" fill="url(#ic3)"/><polygon points="36,125 68,50 100,125" fill="#0c2233" stroke="#163850" stroke-width="1"/><polygon points="140,125 172,44 204,125" fill="#0c2233" stroke="#163850" stroke-width="1"/><polygon points="120,14 123,24 134,24 126,31 129,41 120,35 111,41 114,31 106,24 117,24" fill="#88ccff" opacity=".45"/><text x="120" y="132" text-anchor="middle" font-family="monospace" font-size="6" fill="#3399cc" opacity=".85">ICEBREAKER</text></svg></div><div class="gc-body"><h3>IceBreaker</h3><div class="gc-author">Автор: <b>natasha_gd</b></div><div class="gc-tags"><span class="gtag">Puzzle</span><span class="gtag">Adventure</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 147</span><span class="gs">❤️ 22</span><span class="gs">⭐ 4.2</span></div><button class="btn-play" onclick="openL('IceBreaker')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#08060e"/><rect x="68" y="24" width="104" height="76" rx="3" fill="#14102a" stroke="#2e2058" stroke-width="1"/><rect x="73" y="29" width="94" height="50" rx="1.5" fill="#0a0816"/><rect x="102" y="34" width="36" height="5" rx="2" fill="#4422aa" opacity=".85"/><circle cx="120" cy="98" r="9" fill="#1e1838" stroke="#5533ff" stroke-width="1.5"/><text x="120" y="132" text-anchor="middle" font-family="monospace" font-size="6" fill="#6633ff" opacity=".85">CRYPTO HEIST</text></svg></div><div class="gc-body"><h3>CryptoHeist</h3><div class="gc-author">Автор: <b>shadow_dev</b></div><div class="gc-tags"><span class="gtag">Stealth</span><span class="gtag">Puzzle</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 2.7k</span><span class="gs">❤️ 389</span><span class="gs">⭐ 4.4</span></div><button class="btn-play" onclick="openL('CryptoHeist')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#050814"/><rect x="30" y="20" width="30" height="30" rx="2" fill="#0e1a2e" stroke="#2255aa" stroke-width="1"/><rect x="70" y="40" width="30" height="30" rx="2" fill="#0e1a2e" stroke="#2255aa" stroke-width="1"/><rect x="110" y="20" width="30" height="30" rx="2" fill="#0e1a2e" stroke="#2255aa" stroke-width="1"/><rect x="150" y="40" width="30" height="30" rx="2" fill="#0e1a2e" stroke="#aa5522" stroke-width="1"/><rect x="190" y="20" width="30" height="30" rx="2" fill="#0e1a2e" stroke="#2255aa" stroke-width="1"/><rect x="30" y="60" width="30" height="30" rx="2" fill="#0e1a2e" stroke="#2255aa" stroke-width="1"/><rect x="70" y="80" width="30" height="30" rx="2" fill="#0e1a2e" stroke="#22aa55" stroke-width="1"/><rect x="30" y="90" width="30" height="30" rx="2" fill="#1a3050" stroke="#4488ff" stroke-width="1.5"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#4488ff" opacity=".85">MIND MAZE</text></svg></div><div class="gc-body"><h3>MindMaze</h3><div class="gc-author">Автор: <b>logic_king</b></div><div class="gc-tags"><span class="gtag">Puzzle</span><span class="gtag">Logic</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 98</span><span class="gs">❤️ 15</span><span class="gs">⭐ 4.1</span></div><button class="btn-play" onclick="openL('MindMaze')">▶ Играть</button></div></div></div>
+      <!-- ColorFlow -->
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#060608"/><rect x="10" y="10" width="30" height="30" rx="3" fill="#440000" stroke="#aa0000" stroke-width="1.5"/><rect x="50" y="10" width="30" height="30" rx="3" fill="#004400" stroke="#00aa00" stroke-width="1.5"/><rect x="90" y="10" width="30" height="30" rx="3" fill="#000044" stroke="#0000aa" stroke-width="1.5"/><rect x="130" y="10" width="30" height="30" rx="3" fill="#444400" stroke="#aaaa00" stroke-width="1.5"/><rect x="170" y="10" width="30" height="30" rx="3" fill="#004444" stroke="#00aaaa" stroke-width="1.5"/><rect x="10" y="50" width="30" height="30" rx="3" fill="#440044" stroke="#aa00aa" stroke-width="1.5"/><rect x="50" y="50" width="30" height="30" rx="3" fill="#1a1a44" stroke="#4444ff" stroke-width="2"/><rect x="90" y="50" width="30" height="30" rx="3" fill="#1a441a" stroke="#44ff44" stroke-width="1.5"/><rect x="130" y="50" width="30" height="30" rx="3" fill="#441a1a" stroke="#ff4444" stroke-width="2"/><rect x="10" y="90" width="190" height="2" rx="1" fill="#333" opacity=".5"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#aaaaff" opacity=".85">COLOR FLOW</text></svg></div><div class="gc-body"><h3>ColorFlow</h3><div class="gc-author">Автор: <b>pixels_studio</b></div><div class="gc-tags"><span class="gtag">Puzzle</span><span class="gtag">Casual</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 256</span><span class="gs">❤️ 39</span><span class="gs">⭐ 4.3</span></div><button class="btn-play" onclick="openL('ColorFlow')">▶ Играть</button></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCIFI ═══════════ -->
+<div class="page" id="page-scifi">
+  <div class="section" style="margin-bottom:50px">
+    <div class="g-hero"><div class="g-hero-icon">🚀</div><div><h2>Sci-Fi</h2><p>Игры о космосе, роботах и технологиях будущего.</p></div></div>
+    <div class="grid">
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#040012"/><ellipse cx="188" cy="68" rx="34" ry="38" fill="rgba(100,0,255,.18)"/><ellipse cx="188" cy="68" rx="27" ry="31" fill="none" stroke="#7733ff" stroke-width="1.2" opacity=".6"/><rect x="0" y="110" width="50" height="5" rx="2" fill="#3300aa" opacity=".9"/><rect x="0" y="110" width="50" height="1.5" rx="1" fill="#7733ff"/><rect x="66" y="90" width="42" height="5" rx="2" fill="#4400bb" opacity=".9"/><ellipse cx="97" cy="82" rx="4.5" ry="5.5" fill="#00ccff"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#7733ff" opacity=".9">VOIDRUNNER</text></svg></div><div class="gc-body"><h3>VoidRunner</h3><div class="gc-author">Автор: <b>k1r4_code</b></div><div class="gc-tags"><span class="gtag">Runner</span><span class="gtag">Sci-Fi</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 876</span><span class="gs">❤️ 134</span><span class="gs">⭐ 4.8</span></div><button class="btn-play" onclick="openL('VoidRunner')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#000006"/><circle cx="50" cy="60" r="34" fill="#182f5e"/><ellipse cx="50" cy="60" rx="44" ry="12" fill="none" stroke="#3d5e99" stroke-width="2.5" opacity=".55"/><polygon points="155,64 136,98 174,98" fill="#ccd9ee"/><ellipse cx="151" cy="100" rx="4.5" ry="6" fill="#0099ee" opacity=".7"/><rect x="153" y="38" width="3.5" height="11" rx="1.5" fill="#ffdd00"/><circle cx="218" cy="88" r="10" fill="#ff5500" opacity=".6"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#3388ff" opacity=".85">ASTROBLAST</text></svg></div><div class="gc-body"><h3>AstroBlast</h3><div class="gc-author">Автор: <b>Pavel_XD</b></div><div class="gc-tags"><span class="gtag">Arcade</span><span class="gtag">Space</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 1.9k</span><span class="gs">❤️ 256</span><span class="gs">⭐ 4.3</span></div><button class="btn-play" onclick="openL('AstroBlast')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#030510"/><rect x="60" y="20" width="120" height="80" rx="4" fill="#0a0e22" stroke="#1a2244" stroke-width="1"/><circle cx="90" cy="55" r="18" fill="#002244" stroke="#1144aa" stroke-width="1.5"/><circle cx="90" cy="55" r="10" fill="#003366"/><rect x="135" y="35" width="30" height="6" rx="2" fill="#112255"/><rect x="135" y="46" width="22" height="6" rx="2" fill="#112255"/><rect x="135" y="57" width="26" height="6" rx="2" fill="#112255"/><rect x="135" y="68" width="18" height="6" rx="2" fill="#ff4400" opacity=".5"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#1166ff" opacity=".85">CYBER STATION</text></svg></div><div class="gc-body"><h3>CyberStation</h3><div class="gc-author">Автор: <b>byte_wizard</b></div><div class="gc-tags"><span class="gtag">Sci-Fi</span><span class="gtag">Strategy</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 142</span><span class="gs">❤️ 19</span><span class="gs">⭐ 4.0</span></div><button class="btn-play" onclick="openL('CyberStation')">▶ Играть</button></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SURVIVAL ═══════════ -->
+<div class="page" id="page-survival">
+  <div class="section" style="margin-bottom:50px">
+    <div class="g-hero"><div class="g-hero-icon">⛺</div><div><h2>Выживание</h2><p>Survive или умри. Игры на выживание в суровых условиях.</p></div></div>
+    <div class="grid">
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dw4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0a0f08"/><stop offset="100%" stop-color="#182010"/></linearGradient></defs><rect width="240" height="135" fill="url(#dw4)"/><polygon points="0,135 14,72 28,135" fill="#0b1508"/><polygon points="16,135 32,52 48,135" fill="#0c1a08"/><polygon points="192,135 208,44 224,135" fill="#0b1508"/><rect x="32" y="44" width="5" height="91" fill="#050d04"/><ellipse cx="120" cy="90" rx="4.5" ry="6" fill="#050604"/><text x="120" y="130" text-anchor="middle" font-family="monospace" font-size="6" fill="#3a6a1a" opacity=".8">DARKWOODS 2</text></svg></div><div class="gc-body"><h3>DarkWoods 2</h3><div class="gc-author">Автор: <b>Artem_dev</b></div><div class="gc-tags"><span class="gtag">Survival</span><span class="gtag">Horror</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 1.2k</span><span class="gs">❤️ 183</span><span class="gs">⭐ 4.9</span></div><button class="btn-play" onclick="openL('DarkWoods 2')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#000912"/><ellipse cx="120" cy="52" rx="80" ry="44" fill="#001630" opacity=".7"/><ellipse cx="120" cy="40" rx="34" ry="20" fill="#003060"/><circle cx="120" cy="27" r="7" fill="#0066aa"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#0077bb" opacity=".85">DEEP WATER</text></svg></div><div class="gc-body"><h3>DeepWater</h3><div class="gc-author">Автор: <b>marina_dev</b></div><div class="gc-tags"><span class="gtag">Survival</span><span class="gtag">Horror</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 89</span><span class="gs">❤️ 14</span><span class="gs">⭐ 4.0</span></div><button class="btn-play" onclick="openL('DeepWater')">▶ Играть</button></div></div></div>
+      <div class="gc"><div class="gc-thumb"><svg viewBox="0 0 240 135" xmlns="http://www.w3.org/2000/svg"><rect width="240" height="135" fill="#0a0804"/><polygon points="70,110 120,30 170,110" fill="#1a1408" stroke="#2a2010" stroke-width="1.5"/><polygon points="80,110 120,40" fill="#221c0a"/><circle cx="190" cy="40" r="18" fill="#cc8800" opacity=".3"/><circle cx="190" cy="40" r="10" fill="#ffaa00" opacity=".25"/><rect x="108" y="108" width="24" height="14" fill="#1a1408" stroke="#2a2010" stroke-width="1"/><text x="120" y="131" text-anchor="middle" font-family="monospace" font-size="6" fill="#886622" opacity=".85">WILDERNESS</text></svg></div><div class="gc-body"><h3>Wilderness</h3><div class="gc-author">Автор: <b>forest_runner</b></div><div class="gc-tags"><span class="gtag">Survival</span><span class="gtag">Open World</span></div><div class="gc-foot"><div class="gc-stats"><span class="gs">👁 204</span><span class="gs">❤️ 31</span><span class="gs">⭐ 4.2</span></div><button class="btn-play" onclick="openL('Wilderness')">▶ Играть</button></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PROFILE ═══════════ -->
+<div class="page" id="page-profile">
+  <div class="section" style="margin-bottom:50px">
+    <div class="sec-hd"><h2>👤 Профиль</h2></div>
+    <div class="center-card">
+      <div class="pav">🧑‍💻</div>
+      <h2>Гость</h2>
+      <p>Войдите, чтобы сохранять игры, ставить лайки и загружать свои проекты</p>
+      <button class="btn-teal">Войти / Регистрация</button>
+    </div>
+    <div class="pstats">
+      <div class="pstat"><strong>0</strong><span>Игр сыграно</span></div>
+      <div class="pstat"><strong>0</strong><span>Лайков</span></div>
+      <div class="pstat"><strong>0</strong><span>Достижений</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ UPLOAD ═══════════ -->
+<div class="page" id="page-upload">
+  <div class="section" style="margin-bottom:50px">
+    <div class="sec-hd"><h2>📤 Загрузить игру</h2></div>
+    <div class="upload-box">
+      <div style="font-size:2.8rem">📦</div>
+      <h3>Перетащите файл игры</h3>
+      <p>Поддерживаются: .exe, .zip, .html, .apk, .gb<br>Максимальный размер: 500 МБ</p>
+      <button class="btn-teal">Выбрать файл</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ FAV ═══════════ -->
+<div class="page" id="page-fav">
+  <div class="section" style="margin-bottom:50px">
+    <div class="sec-hd"><h2>♡ Избранное</h2></div>
+    <div style="text-align:center;padding:60px 20px;">
+      <div style="font-size:2.8rem;margin-bottom:14px;opacity:.4">🤍</div>
+      <p style="color:var(--muted);font-size:.88rem;">Войдите в аккаунт, чтобы сохранять любимые игры</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="f-logo">Game<span>Vault</span></div>
+  <p>Платформа для инди разработчиков · © 2026 GameVault · Все права защищены</p>
+</footer>
+
+<!-- LAUNCH MODAL -->
+<div class="m-overlay" id="mLaunch">
+  <div class="modal">
+    <button class="m-x" onclick="closeM('launch')">×</button>
+    <div class="launch-c">
+      <div style="font-size:2.2rem;margin-bottom:12px">🎮</div>
+      <h2 id="lTitle">Игра</h2>
+      <p style="margin-top:8px">Запуск игры...<br>Для запуска необходимо прикрепить<br>файл к платформе.<br><br><span style="font-size:.75rem;color:var(--muted2)">— GameVault Platform · 2026</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- COMMENTS MODAL -->
+<div class="m-overlay" id="mComments">
+  <div class="modal">
+    <button class="m-x" onclick="closeM('comments')">×</button>
+    <div class="m-title" id="cTitle">💬 Комментарии</div>
+    <div class="clist" id="cList"></div>
+    <div class="cinput-row">
+      <div class="cav">🙂</div>
+      <textarea class="cinput" id="cInput" placeholder="Написать комментарий..." rows="1"></textarea>
+      <button class="btn-send" onclick="sendC()">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const cmts = {
+  darkwoods: {title:'💬 DarkWoods 2',list:[{av:'🌲',n:'hunter_rus',s:'★★★★★',t:'1 день назад',tx:'Страшнее первой части в разы! Момент с ловушками — едва не выбросил мышку 😂'},{av:'👾',n:'ArtemK_dev',s:'★★★★☆',t:'3 дня назад',tx:'Отличный сиквел. Графика подтянулась, оптимизация тоже норм. Ночью один — самое то.'},{av:'😈',n:'darknight99',s:'★★★★★',t:'1 нед. назад',tx:'Лучший хоррор на платформе. Ждём DarkWoods 3!'},{av:'🕯️',n:'ghost_walk',s:'★★★☆☆',t:'2 нед. назад',tx:'Есть пара мест где ИИ тупит, но атмосфера покрывает всё.'}]},
+  void:      {title:'💬 VoidRunner',list:[{av:'🚀',n:'speedrun_k',s:'★★★★★',t:'5 ч. назад',tx:'Наконец раннер с нормальным сюжетом! Уже на третьем прохождении.'},{av:'🎯',n:'pro_nx',s:'★★★★☆',t:'2 дня назад',tx:'Управление отзывчивое, уровни разные. Концовка немного скомкана, но в целом огонь.'},{av:'💫',n:'luna_play',s:'★★★★★',t:'4 дня назад',tx:'Музыкальный трек финального уровня просто бомба 🔥'}]},
+  dragon:    {title:'💬 DragonCraft RPG',list:[{av:'🐉',n:'MikhailGames',s:'⭐⭐⭐⭐⭐',t:'вчера',tx:'Автор здесь 👋 Спасибо за поддержку! Скоро патч с новым боссом.'},{av:'⚔️',n:'knight_777',s:'★★★★☆',t:'3 дня назад',tx:'Пиксельная графика топ, квесты интересные. Не хватает сохранений между локациями.'},{av:'🧙',n:'wizard_lena',s:'★★★★★',t:'5 дней назад',tx:'Напоминает старые добрые RPG! Дракон на 4 уровне — шедевр 🔥'}]},
+  neon:      {title:'💬 NeonRacer',list:[{av:'🏎️',n:'racer_pro',s:'★★★★★',t:'4 ч. назад',tx:'Дрифт чувствуется как надо! Лучший гоночный инди на сайте.'},{av:'🌈',n:'neon_lover',s:'★★★★☆',t:'1 день назад',tx:'Визуал просто бомба. Треков бы побольше добавить.'},{av:'🎮',n:'kvas_gamer',s:'★★★☆☆',t:'3 дня назад',tx:'Неплохо, но боссов нет и сложность низковата.'}]},
+  crypto:    {title:'💬 CryptoHeist',list:[{av:'🕵️',n:'stealthbro',s:'★★★★★',t:'1 день назад',tx:'Наконец стелс без лишних объяснений. Берёшь и воруешь 😂'},{av:'💻',n:'hacker_xyz',s:'★★★★☆',t:'3 дня назад',tx:'Отличная концепция! Жду новых уровней с банками.'}]},
+  astro:     {title:'💬 AstroBlast',list:[{av:'🌌',n:'cosmo_fan',s:'★★★★☆',t:'2 дня назад',tx:'Классический шутер с приятной физикой. Кооп бы добавить!'},{av:'🛸',n:'Pavel_XD',s:'⭐⭐⭐⭐⭐',t:'4 дня назад',tx:'Это моя игра! Рад что понравилась 🙏 Скоро новые корабли.'}]},
+  slender:   {title:'💬 SlenderHorror',list:[{av:'😎',n:'max_gamer99',s:'★★★★★',t:'2 дня назад',tx:'Атмосфера просто пушка, прошёл за один вечер. Мурашки реально были 😅'},{av:'🎮',n:'vika_plays',s:'★★★★☆',t:'5 дней назад',tx:'Крутая игра для инди! Звуки напрягают в хорошем смысле. Чуть багов есть но в целом огонь.'}]},
+  ice:       {title:'💬 IceBreaker',list:[{av:'❄️',n:'frosty_g',s:'★★★★★',t:'вчера',tx:'Очень атмосферная! Музыка отдельный кайф.'},{av:'🧩',n:'puzzlemaster',s:'★★★☆☆',t:'2 дня назад',tx:'Головоломки интересные, но некоторые слишком сложные без подсказок.'}]},
+  deep:      {title:'💬 DeepWater',list:[{av:'🌊',n:'diver77',s:'★★★★☆',t:'3 дня назад',tx:'Реально страшно в воде играть 😅 Атмосфера давящая, прям как надо.'},{av:'🐠',n:'ocean_fan',s:'★★★★★',t:'5 дней назад',tx:'Лучший underwater хоррор что я видел на этой платформе!'}]},
+  zombie:    {title:'💬 ZombieEscape',list:[{av:'🧟',n:'zombie_k',s:'★★★☆☆',t:'1 нед. назад',tx:'Нормально для первого инди, немного коротко.'},{av:'🔪',n:'horror_pro',s:'★★★★☆',t:'2 нед. назад',tx:'Интересный концепт побега, хотелось бы больше уровней.'}]}
+};
+
+let curG = 'slender';
+
+// ── NAV ──
+function go(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.d-link').forEach(l=>l.classList.remove('on'));
+  const pg = document.getElementById('page-'+page);
+  if(pg) pg.classList.add('active');
+  const dl = document.getElementById('dl-'+page);
+  if(dl) dl.classList.add('on');
+  closeD(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── DRAWER ──
+function openD(){document.getElementById('drawer').classList.add('open');document.getElementById('dMask').classList.add('open');document.body.style.overflow='hidden';}
+function closeD(){document.getElementById('drawer').classList.remove('open');document.getElementById('dMask').classList.remove('open');document.body.style.overflow='';}
+
+// ── MODALS ──
+function openL(name){document.getElementById('lTitle').textContent=name;document.getElementById('mLaunch').classList.add('open');document.body.style.overflow='hidden';}
+function openC(game){
+  curG=game;
+  const d=cmts[game]||{title:'💬 Комментарии',list:[]};
+  document.getElementById('cTitle').textContent=d.title;
+  const list=document.getElementById('cList');
+  list.innerHTML='';
+  d.list.forEach(c=>{const el=document.createElement('div');el.className='cm';el.innerHTML=`<div class="cav">${c.av}</div><div class="cbody"><div class="chd"><span class="cname">${c.n}</span><span class="cstars">${c.s}</span><span class="ctime">${c.t}</span></div><div class="ctext">${c.tx}</div></div>`;list.appendChild(el);});
+  document.getElementById('mComments').classList.add('open');document.body.style.overflow='hidden';
+}
+function closeM(t){document.getElementById(t==='launch'?'mLaunch':'mComments').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('mLaunch').addEventListener('click',function(e){if(e.target===this)closeM('launch');});
+document.getElementById('mComments').addEventListener('click',function(e){if(e.target===this)closeM('comments');});
+
+// ── SEND COMMENT ──
+const avs=['😄','🙂','😏','🤩','🧐','😤','🤗'];
+const nns=['user_4821','gamer_rus','playzone_fan','dima_p','kostyan99','lena_gd','anon_876'];
+function sendC(){
+  const ta=document.getElementById('cInput');
+  const tx=ta.value.trim();if(!tx)return;
+  const list=document.getElementById('cList');
+  const el=document.createElement('div');el.className='cm';
+  el.style.borderColor='rgba(46,184,160,.35)';
+  el.innerHTML=`<div class="cav">${avs[Math.floor(Math.random()*avs.length)]}</div><div class="cbody"><div class="chd"><span class="cname">${nns[Math.floor(Math.random()*nns.length)]}</span><span class="cstars">★★★★★</span><span class="ctime">только что</span></div><div class="ctext">${tx}</div></div>`;
+  list.prepend(el);ta.value='';setTimeout(()=>el.style.borderColor='',2500);
+}
+document.getElementById('cInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendC();}});
+
+// ── ONLINE COUNTER ──
+let base=1247;
+setInterval(()=>{base+=Math.floor(Math.random()*11)-5;if(base<1100)base=1120;if(base>1400)base=1380;document.getElementById('ocnt').textContent=base.toLocaleString('ru');},5000);
+</script>
+</body>
+</html>
